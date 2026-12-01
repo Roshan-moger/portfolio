@@ -18,10 +18,10 @@ export function createLaptop(canvas: HTMLCanvasElement, mobile: boolean) {
   const pmrem = new THREE.PMREMGenerator(renderer);
   const environment = pmrem.fromScene(new RoomEnvironment(), 0.04);
   scene.environment = environment.texture;
-  scene.environmentIntensity = 0.85;
-  const emerald = new THREE.DirectionalLight(0x2563eb, 2);
+  scene.environmentIntensity = 0.7;
+  const emerald = new THREE.DirectionalLight(0x6366f1, 5);
   emerald.position.set(-5, 1.6, -2);
-  const cyan = new THREE.DirectionalLight(0xf59e0b, 1.6);
+  const cyan = new THREE.DirectionalLight(0x22d3ee, 4);
   cyan.position.set(5, 1.6, -2);
   const top = new THREE.DirectionalLight(0xffffff, 0.8);
   top.position.set(0, 5, 3);
@@ -36,7 +36,7 @@ export function createLaptop(canvas: HTMLCanvasElement, mobile: boolean) {
   const g = art.getContext("2d")!;
   g.fillStyle = "#f6f8ff";
   g.fillRect(0, 0, 512, 512);
-  for (const [x, y, color] of [[130, 120, "rgba(147,197,253,.5)"], [400, 390, "rgba(252,211,77,.35)"]] as const) {
+  for (const [x, y, color] of [[130, 120, "rgba(147,197,253,.16)"], [400, 390, "rgba(252,211,77,.1)"]] as const) {
     const glow = g.createRadialGradient(x, y, 0, x, y, 340);
     glow.addColorStop(0, color);
     glow.addColorStop(1, "transparent");
@@ -61,7 +61,7 @@ export function createLaptop(canvas: HTMLCanvasElement, mobile: boolean) {
     laptop.clear();
     lid.clear();
     screenW = WIDTH - 0.2;
-    screenH = screenW / THREE.MathUtils.clamp(aspect, 1.05, 1.9);
+    screenH = screenW / THREE.MathUtils.clamp(aspect, 0.92, 1.9);
     const depth = screenH + 0.28;
 
     const base = new THREE.Mesh(new RoundedBoxGeometry(WIDTH, THICK, depth, 4, 0.045), metal);
@@ -99,7 +99,7 @@ export function createLaptop(canvas: HTMLCanvasElement, mobile: boolean) {
     screen.position.set(0, -0.003, 0.16 + screenH / 2);
     lid.add(shell, bezel, screen);
     // thin accent light along the front edge
-    const edge = new THREE.Mesh(new THREE.BoxGeometry(WIDTH * 0.82, 0.012, 0.012), new THREE.MeshBasicMaterial({ color: 0x2563eb, toneMapped: false }));
+    const edge = new THREE.Mesh(new THREE.BoxGeometry(WIDTH * 0.82, 0.012, 0.012), new THREE.MeshBasicMaterial({ color: 0xa5b4fc, toneMapped: false }));
     edge.position.set(0, -THICK / 2, depth / 2 + 0.004);
     laptop.add(base, deck, pad, keys, lid, edge);
   }
@@ -114,10 +114,10 @@ export function createLaptop(canvas: HTMLCanvasElement, mobile: boolean) {
 
   /*
    * p is the intro progress from 0 to 1.
-   * Returns where the four corners of a window-shaped panel on the screen
-   * appear, so the HTML hero can be laid exactly on top of them.
+   * Returns where the corners of the HTML hero must go so that it covers the
+   * laptop screen, and how much to trim from its sides so it stays inside it.
    */
-  function render(p: number): Point[] {
+  function render(p: number): { quad: Point[]; trim: Point } {
     const open = smoothstep(p, 0, 0.35);
     const zoom = smoothstep(p, 0.6, 1);
     const tan = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
@@ -140,15 +140,21 @@ export function createLaptop(canvas: HTMLCanvasElement, mobile: boolean) {
     camera.updateMatrixWorld();
     renderer.render(scene, camera);
 
-    // largest window-shaped rectangle that sits inside the screen
-    const ratio = view.w / view.h;
-    const w = Math.min(screenW, screenH * ratio) / 2;
-    const h = w / ratio;
+    // a window-shaped rectangle just big enough to cover the whole screen
+    const unit = Math.max(screenW / view.w, screenH / view.h); // screen units per pixel
+    const w = (view.w * unit) / 2;
+    const h = (view.h * unit) / 2;
     const settle = smoothstep(p, 0.78, 0.99);
-    return [[-w, h, 0, 0], [w, h, view.w, 0], [w, -h, view.w, view.h], [-w, -h, 0, view.h]].map(([x, y, fx, fy]) => {
+    const quad = [[-w, h, 0, 0], [w, h, view.w, 0], [w, -h, view.w, view.h], [-w, -h, 0, view.h]].map(([x, y, fx, fy]) => {
       const v = new THREE.Vector3(x, y, 0).applyMatrix4(screen.matrixWorld).project(camera);
       return { x: lerp(((v.x + 1) / 2) * view.w, fx, settle), y: lerp(((1 - v.y) / 2) * view.h, fy, settle) };
     });
+    // the part outside the screen is hidden, and comes back as the hero takes over
+    const trim = {
+      x: Math.max(0, (view.w - screenW / unit) / 2) * (1 - settle),
+      y: Math.max(0, (view.h - screenH / unit) / 2) * (1 - settle),
+    };
+    return { quad, trim };
   }
 
   function dispose() {

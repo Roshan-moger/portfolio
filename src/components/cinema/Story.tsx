@@ -1,4 +1,4 @@
-/* Stats strip, scroll-revealed statement and the skills cards. */
+/* Stats strip, scroll-revealed statement and the skills rows. */
 import { CSSProperties, useLayoutEffect, useRef } from "react";
 import gsap from "gsap";
 import { BrainCircuit, Cloud, Database, LucideIcon, MonitorSmartphone, Server, ShieldCheck } from "lucide-react";
@@ -81,52 +81,70 @@ export function Services() {
   useLayoutEffect(() => {
     if (reducedMotion()) return;
     const ctx = gsap.context(() => {
-      gsap.from(".skill-card", {
-        opacity: 0,
-        y: 36,
-        duration: 0.6,
-        stagger: 0.08,
-        ease: "power2.out",
-        scrollTrigger: { trigger: ".skill-grid", start: "top 80%", once: true },
+      // each row plays in order: line, icon, title, then the skills one by one
+      gsap.utils.toArray<HTMLElement>(".skill-row").forEach((row) => {
+        const find = gsap.utils.selector(row);
+        gsap
+          .timeline({
+            defaults: { ease: "power3.out" },
+            scrollTrigger: { trigger: row, start: "top 85%", toggleActions: "play none none reverse" },
+          })
+          .from(find(".row-line"), { scaleX: 0, duration: 0.8 })
+          .from(find(".row-icon"), { scale: 0, rotate: -120, duration: 0.6, ease: "back.out(1.8)" }, 0.1)
+          .from(find(".row-text"), { opacity: 0, x: -30, duration: 0.5 }, 0.2)
+          .from(find(".pill"), { opacity: 0, y: 24, scale: 0.7, duration: 0.45, stagger: 0.045, ease: "back.out(1.7)" }, 0.3);
       });
     }, root);
     return () => ctx.revert();
   }, []);
 
   return (
-    <section ref={root} id="skills" className="bg-alt py-24 md:py-32">
-      <div className="wrap text-center">
-        <Label>Skills &amp; services</Label>
-        <h2 className="title">What I <span className="gradient">bring.</span></h2>
-      </div>
+    <section ref={root} id="skills" className="overflow-hidden bg-alt py-24 md:py-32">
+      <div className="wrap">
+        <div className="text-center">
+          <Label>Skills &amp; services</Label>
+          <h2 className="title">What I <span className="gradient">bring.</span></h2>
+        </div>
 
-      <div className="skill-grid wrap mt-12 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
-        {config.services.map((s) => {
-          const Category = categoryIcons[s.icon];
-          return (
-            <div key={s.title} className="skill-card">
-              <article className="skill-box">
-                <div className="flex items-center gap-3">
-                  <span className="grid h-11 w-11 place-items-center rounded-xl bg-accent/10 text-accent"><Category className="h-5 w-5" /></span>
-                  <h3 className="font-display text-base font-bold text-ink">{s.title}</h3>
-                </div>
-                <p className="mt-4 text-sm leading-relaxed">{s.text}</p>
-                <ul className="mt-5 flex flex-wrap gap-2 border-t border-line pt-5">
-                  {s.skills.map((name) => {
-                    const [Icon, text, color] = logos[name];
-                    return (
-                      <li key={name} className="chip">
-                        <Icon style={{ "--brand": color } as CSSProperties} aria-hidden />
-                        {text}
+        <ul className="mt-14">
+          {config.services.map((s) => {
+            const Category = categoryIcons[s.icon];
+            return (
+              <li key={s.title} className="skill-row">
+                <span className="row-line" aria-hidden />
+                <div className="grid gap-6 py-8 lg:grid-cols-[360px_1fr] lg:gap-12">
+                  <div className="flex gap-4">
+                    <span className="row-icon-wrap">
+                      <span className="row-icon"><Category className="h-5 w-5" /></span>
+                    </span>
+                    <div className="row-text">
+                      <h3 className="font-display text-lg font-bold text-ink">{s.title}</h3>
+                      <p className="mt-2 text-sm leading-relaxed">{s.text}</p>
+                    </div>
+                  </div>
+                  <ul className="flex flex-wrap content-center gap-2.5">
+                    {s.skills.map((name) => {
+                      const [Icon, text, color] = logos[name];
+                      return (
+                        <li key={name} className="pill">
+                          <span style={{ "--brand": color } as CSSProperties}>
+                            <Icon aria-hidden />
+                            {text}
+                          </span>
+                        </li>
+                      );
+                    })}
+                    {s.tags.map((t) => (
+                      <li key={t} className="pill">
+                        <span>{t}</span>
                       </li>
-                    );
-                  })}
-                  {s.tags.map((t) => <li key={t} className="chip">{t}</li>)}
-                </ul>
-              </article>
-            </div>
-          );
-        })}
+                    ))}
+                  </ul>
+                </div>
+              </li>
+            );
+          })}
+        </ul>
       </div>
     </section>
   );

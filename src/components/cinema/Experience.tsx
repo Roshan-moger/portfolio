@@ -1,7 +1,7 @@
-/* Experience as a learning journey: a drawn timeline, achievement tiles and the degree. */
+/* Experience as an open, readable story: company on the left, what I did on the right. */
 import { useLayoutEffect, useRef } from "react";
 import gsap from "gsap";
-import { Boxes, BrainCircuit, Briefcase, CheckCircle2, FileCode2, GraduationCap, LucideIcon, Network, ShieldCheck, Zap } from "lucide-react";
+import { Boxes, BrainCircuit, CheckCircle2, Cloud, FileCode2, GraduationCap, LucideIcon, MonitorSmartphone, Network, ShieldCheck, Zap } from "lucide-react";
 import { config } from "@/config/portfolio";
 import { Label, reducedMotion } from "./shared";
 
@@ -12,6 +12,8 @@ const icons: Record<string, LucideIcon> = {
   xml: FileCode2,
   speed: Zap,
   security: ShieldCheck,
+  ui: MonitorSmartphone,
+  cloud: Cloud,
   done: CheckCircle2,
 };
 
@@ -21,83 +23,73 @@ export default function Experience() {
   useLayoutEffect(() => {
     if (reducedMotion()) return;
     const ctx = gsap.context(() => {
-      gsap.fromTo(".path-fill", { scaleY: 0 }, {
-        scaleY: 1,
-        ease: "none",
-        scrollTrigger: { trigger: ".path", start: "top 65%", end: "bottom 65%", scrub: true },
-      });
-      gsap.utils.toArray<HTMLElement>(".job").forEach((job) => {
-        gsap.from(job.querySelectorAll(".rise"), {
-          opacity: 0,
-          y: 40,
-          duration: 0.7,
-          stagger: 0.08,
-          ease: "power3.out",
-          scrollTrigger: { trigger: job, start: "top 75%", once: true },
+      // the line beside each list draws itself while scrolling
+      gsap.utils.toArray<HTMLElement>(".work-list").forEach((list) => {
+        gsap.fromTo(list.querySelector(".work-line"), { scaleY: 0 }, {
+          scaleY: 1,
+          ease: "none",
+          scrollTrigger: { trigger: list, start: "top 70%", end: "bottom 70%", scrub: true },
         });
+      });
+      gsap.utils.toArray<HTMLElement>(".rise").forEach((el) => {
+        gsap.from(el, { opacity: 0, y: 32, duration: 0.7, ease: "power3.out", scrollTrigger: { trigger: el, start: "top 85%", once: true } });
       });
     }, root);
     return () => ctx.revert();
   }, []);
 
   return (
-    <section ref={root} id="experience" className="overflow-hidden py-24 md:py-32">
+    <section ref={root} id="experience" className="py-24 md:py-32">
       <div className="wrap">
-        <div className="text-center">
-          <Label>Work experience</Label>
-          <h2 className="title">My learning <span className="gradient">journey.</span></h2>
-        </div>
+        <Label>Work experience</Label>
+        <h2 className="title">My learning <span className="gradient">journey.</span></h2>
 
-        <ol className="path relative mt-16 space-y-10 pl-12 md:pl-20">
-          <li className="absolute bottom-6 left-[17px] top-6 w-1 rounded-full bg-line md:left-[26px]" aria-hidden>
-            <div className="path-fill h-full w-full origin-top rounded-full bg-gradient-to-b from-accent via-accent2 to-amber" />
-          </li>
+        {config.experience.map((job) => (
+          <article key={job.company} className="mt-14 grid gap-10 border-t border-line pt-12 lg:mt-20 lg:grid-cols-[320px_1fr] lg:gap-16">
+            <header className="rise self-start lg:sticky lg:top-28">
+              <p className="inline-flex items-center gap-2 font-mono text-xs uppercase tracking-[0.18em] text-accent">
+                {job.current && <span className="h-2 w-2 animate-pulse rounded-full bg-emerald-500" />}
+                {job.period}
+              </p>
+              <h3 className="mt-4 font-display text-2xl font-extrabold leading-tight text-ink md:text-3xl">{job.company}</h3>
+              <p className="mt-3 text-lg font-semibold text-ink">{job.role}</p>
+              <p className="mt-1 text-sm">{job.place}</p>
+              <p className="mt-6 font-mono text-xs leading-6 text-accent2">{job.tech.join("  ·  ")}</p>
+            </header>
 
-          {config.experience.map((job) => (
-            <li key={job.company} className="job relative">
-              <span className="milestone" aria-hidden><Briefcase className="h-4 w-4 md:h-5 md:w-5" /></span>
-              <article className="rise card overflow-hidden">
-                <header className="job-head flex flex-wrap items-start justify-between gap-4 p-6 md:p-8">
-                  <div>
-                    <h3 className="font-display text-xl font-bold text-ink md:text-2xl">{job.role}</h3>
-                    <p className="mt-2 font-semibold text-accent">{job.company} <span className="font-normal text-body">· {job.place}</span></p>
-                  </div>
-                  <span className={`rounded-full px-4 py-2 font-mono text-xs ${job.current ? "bg-amber text-ink" : "border border-line bg-white text-body"}`}>{job.period}</span>
-                </header>
-                <div className="p-6 md:p-8">
-                  <p className="max-w-3xl leading-relaxed">{job.summary}</p>
-                  <ul className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-                    {job.highlights.map((h) => {
-                      const Icon = icons[h.icon];
-                      return (
-                        <li key={h.title} className="rise achievement">
-                          <span className="grid h-11 w-11 place-items-center rounded-xl bg-accent/10 text-accent"><Icon className="h-5 w-5" /></span>
-                          <h4 className="mt-4 font-semibold text-ink">{h.title}</h4>
-                          <p className="mt-2 text-sm leading-relaxed">{h.text}</p>
-                        </li>
-                      );
-                    })}
-                  </ul>
-                  <ul className="mt-6 flex flex-wrap gap-2 border-t border-line pt-6">
-                    {job.tech.map((t) => <li key={t} className="tag">{t}</li>)}
-                  </ul>
-                </div>
-              </article>
-            </li>
-          ))}
-
-          <li className="job relative">
-            <span className="milestone" aria-hidden><GraduationCap className="h-4 w-4 md:h-5 md:w-5" /></span>
-            <div className="rise degree flex flex-wrap items-center gap-5 p-6 md:p-8">
-              <GraduationCap className="h-12 w-12 text-amber" strokeWidth={1.5} />
-              <div className="flex-1">
-                <p className="font-mono text-xs uppercase tracking-[0.2em] text-white/70">Education · {config.education.period}</p>
-                <h3 className="mt-2 font-display text-lg font-bold text-white md:text-xl">{config.education.degree}</h3>
-                <p className="mt-1 text-white/80">{config.education.school}</p>
-              </div>
+            <div>
+              <p className="rise text-lg leading-relaxed text-ink md:text-xl md:leading-relaxed">{job.summary}</p>
+              <ol className="work-list relative mt-10 space-y-9">
+                <li className="absolute bottom-2 left-[21px] top-2 w-0.5 bg-line" aria-hidden>
+                  <div className="work-line h-full w-full origin-top bg-gradient-to-b from-accent to-accent2" />
+                </li>
+                {job.highlights.map((h) => {
+                  const Icon = icons[h.icon];
+                  return (
+                    <li key={h.title} className="rise relative flex gap-5">
+                      <span className="work-icon"><Icon className="h-5 w-5" /></span>
+                      <div className="pt-1">
+                        <h4 className="text-lg font-semibold text-ink">{h.title}</h4>
+                        <p className="mt-2 max-w-2xl leading-relaxed">{h.text}</p>
+                      </div>
+                    </li>
+                  );
+                })}
+              </ol>
             </div>
-          </li>
-        </ol>
+          </article>
+        ))}
+
+        <div className="rise mt-14 grid gap-6 border-t border-line pt-12 lg:mt-20 lg:grid-cols-[320px_1fr] lg:gap-16">
+          <p className="font-mono text-xs uppercase tracking-[0.18em] text-accent">Education · {config.education.period}</p>
+          <div className="flex gap-5">
+            <span className="work-icon"><GraduationCap className="h-5 w-5" /></span>
+            <div className="pt-1">
+              <h3 className="text-lg font-semibold text-ink">{config.education.degree}</h3>
+              <p className="mt-2">{config.education.school}</p>
+            </div>
+          </div>
+        </div>
       </div>
     </section>
   );

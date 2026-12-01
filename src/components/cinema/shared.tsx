@@ -9,12 +9,22 @@ gsap.registerPlugin(ScrollTrigger);
 export const reducedMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 let lenis: Lenis | null = null;
+let locked = false;
+
+/* Holds the page still, used while the loader is showing. */
+export function setScrollLock(value: boolean) {
+  locked = value;
+  document.documentElement.style.overflow = value ? "hidden" : "";
+  if (value) lenis?.stop();
+  else lenis?.start();
+}
 
 /* Smooth scrolling, driven by the same clock as the GSAP animations. */
 export function useSmoothScroll() {
   useEffect(() => {
     if (reducedMotion()) return;
     lenis = new Lenis({ lerp: 0.1 });
+    if (locked) lenis.stop();
     lenis.on("scroll", ScrollTrigger.update);
     const tick = (time: number) => lenis?.raf(time * 1000);
     gsap.ticker.add(tick);
@@ -40,7 +50,7 @@ export const Label = ({ children }: { children: ReactNode }) => <p className="la
 export const Hero = () => (
   <div className="flex h-full w-full flex-col items-center justify-center px-5 text-center">
     <Label>{config.role}</Label>
-    <h1 className="mt-6 font-display text-[clamp(2.1rem,6.4vw,5.6rem)] font-extrabold leading-[1.08] tracking-tight text-ink">
+    <h1 className="mt-6 font-display text-[length:clamp(1.7rem,8vw,2.1rem)] md:text-[length:clamp(2.1rem,6.4vw,5.6rem)] font-extrabold leading-[1.08] tracking-tight text-ink">
       {config.hero.lineOne}
       <br />
       {config.hero.lineTwo} <span className="gradient">{config.hero.accent}</span>

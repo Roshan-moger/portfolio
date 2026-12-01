@@ -1,3 +1,4 @@
+import Loader from "@/components/cinema/Loader";
 import Navbar from "@/components/cinema/Navbar";
 import Intro from "@/components/cinema/Intro";
 import { About, Services, Stats } from "@/components/cinema/Story";
@@ -10,6 +11,7 @@ const Index = () => {
   useSmoothScroll();
   return (
     <>
+      <Loader />
       <Navbar />
       <main>
         <Intro />

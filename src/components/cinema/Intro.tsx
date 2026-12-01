@@ -30,6 +30,7 @@ export default function Intro() {
     const state = { p: 0 };
     let draw = () => {};
     const handOver = (done: boolean) => {
+      document.documentElement.toggleAttribute("data-dark-intro", !done);
       hero.current!.style.visibility = done ? "visible" : "hidden";
       el.style.visibility = done ? "hidden" : "visible";
     };
@@ -58,10 +59,11 @@ export default function Intro() {
         const laptop = createLaptop(canvas.current!, mobile);
         draw = () => {
           const p = state.p;
-          const quad = laptop.render(p);
+          const { quad, trim } = laptop.render(p);
           const w = el.clientWidth;
           const h = el.clientHeight;
           panel.current!.style.transform = quadMatrix(w, h, quad);
+          panel.current!.style.clipPath = `inset(${trim.y}px ${trim.x}px)`;
           panel.current!.style.opacity = String(gsap.utils.clamp(0, 1, (p - 0.38) / 0.17));
           sweep.current!.style.transform = `translateX(${gsap.utils.mapRange(0.38, 0.66, -160, 260, p)}%) skewX(-20deg)`;
           sweep.current!.style.opacity = p > 0.38 && p < 0.66 ? "1" : "0";
@@ -90,6 +92,7 @@ export default function Intro() {
       tween.scrollTrigger?.kill(true);
       tween.kill();
       heroEl.style.visibility = "visible";
+      document.documentElement.removeAttribute("data-dark-intro");
       ScrollTrigger.refresh();
     };
   }, [animated]);
@@ -98,15 +101,15 @@ export default function Intro() {
     <div id="top">
       {animated && (
         <div className="relative z-10">
-          <div ref={stage} className="pointer-events-none relative h-screen w-full overflow-hidden bg-night">
+          <div ref={stage} className="pointer-events-none intro-sky relative h-screen w-full overflow-hidden">
             <div ref={horizon} className="horizon" aria-hidden />
             <canvas ref={canvas} className="absolute inset-0 h-full w-full" aria-hidden />
-            <div ref={panel} className="absolute left-0 top-0 h-full w-full origin-top-left overflow-hidden opacity-0" aria-hidden {...{ inert: "" }}>
+            <div ref={panel} className="hero-bg absolute left-0 top-0 h-full w-full origin-top-left overflow-hidden opacity-0" aria-hidden {...{ inert: "" }}>
               <Hero />
               <div ref={sweep} className="sweep" />
             </div>
             <div ref={hint} className="absolute inset-x-0 bottom-8 transition-opacity">
-              <p className="animate-pulse text-center font-mono text-xs uppercase tracking-[0.5em] text-body">Scroll</p>
+              <p className="animate-pulse text-center font-mono text-xs uppercase tracking-[0.5em] text-white">Scroll ↓</p>
             </div>
           </div>
         </div>

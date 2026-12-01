@@ -17,11 +17,11 @@ export default function Navbar() {
   }, []);
 
   return (
-    <header className="fixed inset-x-0 top-0 z-50 border-b border-line/60 bg-night/60 backdrop-blur-xl">
+    <header className="site-nav fixed inset-x-0 top-0 z-50 border-b border-line/60 bg-night/60 backdrop-blur-xl">
       <div ref={bar} className="absolute inset-x-0 top-0 h-[3px] origin-left bg-gradient-to-r from-accent to-accent2" style={{ transform: "scaleX(0)" }} />
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-5 md:px-8">
         <button onClick={() => goTo("top")} className="font-display text-lg font-extrabold" aria-label={`${config.name}, back to top`}>
-          <span className="gradient">{config.initials}</span>
+          <span className="logo gradient">{config.initials}</span>
         </button>
         <div className="flex items-center gap-2 md:gap-3">
           <a href={config.resume} download className="btn btn-dark !px-4 !py-2"><Download className="h-4 w-4" /> Resume</a>

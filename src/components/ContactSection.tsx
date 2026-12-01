@@ -218,7 +218,7 @@ const ContactSection = () => {
                   transition={{ duration: 2, repeat: Infinity }}
                 />
                 <span className="text-muted-foreground">
-                  Currently available for freelance projects
+                  Open to onsite roles
                 </span>
               </div>
             </div>

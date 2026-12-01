@@ -12,7 +12,7 @@ const HeroSection = () => {
   const handleDownloadResume = () => {
     // Create a temporary link to download
     // In production, this would link to an actual PDF file
-    const resumeUrl = "/Roshan_Moger_frontend_developer.pdf";
+    const resumeUrl = "/Roshan_Moger_Software_Engineer.pdf";
     const link = document.createElement("a");
     link.href = resumeUrl;
     link.download = "Roshan_Moger_Resume.pdf";
@@ -103,7 +103,7 @@ const HeroSection = () => {
             className="mb-8"
           >
             <div className="flex items-center justify-center gap-2 text-xl md:text-2xl lg:text-3xl font-light">
-              <span className="text-muted-foreground">Associate Software Engineer</span>
+              <span className="text-muted-foreground">Software Engineer</span>
               <motion.span
                 className="w-1 h-8 bg-primary"
                 animate={{ opacity: [1, 0, 1] }}
@@ -116,9 +116,9 @@ const HeroSection = () => {
               animate={{ opacity: 1 }}
               transition={{ delay: 0.6 }}
             >
-               MERN Stack  & Frontend Developer with 2+ years of experience building modern, scalable web applications.
-              Experienced in React, Redux, Node.js, Express, and MongoDB, focused on creating high-performance
-              user interfaces and full-stack solutions while crafting beautiful, interactive digital experiences.
+              Software Engineer with 3+ years of experience building and shipping enterprise web applications
+              and large-scale assessment platforms using C#, ASP.NET Core, Java, Spring Boot, React.js and
+              TypeScript, including production AI features built with RAG and MCP.
             </motion.p>
           </motion.div>
 

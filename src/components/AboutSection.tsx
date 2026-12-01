@@ -7,9 +7,9 @@ const AboutSection = () => {
   const isInView = useInView(ref, { once: true, margin: "-100px" });
 
   const stats = [
-    { value: '2+', label: 'Years Experience', icon: Briefcase },
-    { value: '10+', label: 'Projects Delivered', icon: Code2 },
-    { value: '7.8', label: 'CGPA', icon: GraduationCap },
+    { value: '3+', label: 'Years Experience', icon: Briefcase },
+    { value: '2', label: 'Production AI Features', icon: Code2 },
+    { value: '2', label: 'QTI Standards Exported', icon: GraduationCap },
     { value: '∞', label: 'Learning Appetite', icon: Sparkles },
   ];
 
@@ -43,24 +43,22 @@ const AboutSection = () => {
             <div className="glass-card p-8 rounded-2xl relative overflow-hidden">
               <div className="absolute top-0 right-0 w-32 h-32 bg-gradient-to-bl from-primary/10 to-transparent rounded-bl-full" />
             <p className="text-lg text-muted-foreground leading-relaxed">
-              I'm a passionate Frontend Developer with over 2 years of experience 
-              crafting intuitive and performant web applications. My expertise lies 
-              in building scalable solutions using <span className="text-foreground font-medium">React.js</span>, 
-              <span className="text-foreground font-medium"> Redux Toolkit</span>, and 
-              <span className="text-foreground font-medium"> Tailwind CSS</span>.
-            </p>
-            
-            <p className="text-lg text-muted-foreground leading-relaxed">
-              I've worked extensively in <span className="text-foreground font-medium">EdTech</span> and 
-              <span className="text-foreground font-medium"> Event Management</span> domains, 
-              developing component libraries, authentication systems, and real-time 
-              collaborative features.
+              I'm a Software Engineer with 3+ years of experience building enterprise web applications
+              and assessment platforms with <span className="text-foreground font-medium">C# / ASP.NET Core</span>,
+              <span className="text-foreground font-medium"> Java / Spring Boot</span> and
+              <span className="text-foreground font-medium"> React.js / TypeScript</span>.
             </p>
 
             <p className="text-lg text-muted-foreground leading-relaxed">
-              My focus is on delivering enterprise-grade user interfaces that 
-              combine exceptional user experience with clean, maintainable code 
-              architecture.
+              I've worked in <span className="text-foreground font-medium">EdTech</span>, university examination
+              and compliance, and built AI features in production, including a
+              <span className="text-foreground font-medium"> RAG-based item generation engine</span> and a
+              <span className="text-foreground font-medium"> .NET MCP server</span>.
+            </p>
+
+            <p className="text-lg text-muted-foreground leading-relaxed">
+              I deliver secure, high-performance systems with JWT, role-based access and Redis caching,
+              and take end-to-end ownership of features in Agile teams.
             </p>
             </div>
 

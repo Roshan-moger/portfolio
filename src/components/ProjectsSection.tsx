@@ -13,7 +13,7 @@ interface Project {
   id: number;
   title: string;
   description: string;
-  image: string;
+  image?: string;
   tech: string[];
   category: string;
   links?: {
@@ -42,14 +42,22 @@ const projects: Project[] = [
     id: 2,
     title: "Real-time Expense Tracker",
     description:
-      "A full-stack MERN application that helps users track income and expenses in real time, featuring secure authentication, automated data processing, and insightful monthly summaries.",
+      "A full-stack MERN app to manage income and expenses, with JWT authentication, route guards and email integration that captures expenses from transaction emails.",
     image: expenseTracker,
-    tech: ["MongoDB", "Express", "React.js", "Node.js", "IMAP" , "Redux Toolkit" , "JWT"],
+    tech: ["MongoDB", "Express", "React.js", "TypeScript", "Node.js", "IMAP" , "Redux Toolkit" , "JWT"],
     category: "Full Stack",
     links: {
       github: "https://github.com/Roshan-moger/track-expense",
       demo: "https://spendvault.netlify.app/",
     },
+  },
+  {
+    id: 6,
+    title: "E-Commerce Application",
+    description:
+      "A full-stack store with catalog, search, cart, checkout, order history and an admin dashboard, secured with Spring Security, JWT and role-based access, with Razorpay payments.",
+    tech: ["Java", "Spring Boot", "Hibernate", "MySQL", "React.js", "Redux", "Razorpay"],
+    category: "Full Stack",
   },
   {
     id: 3,
@@ -169,11 +177,17 @@ const ProjectsSection = () => {
               >
                 {/* Image */}
                 <div className="relative h-56 overflow-hidden">
-                  <motion.img
-                    src={project.image}
-                    alt={project.title}
-                    className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
-                  />
+                  {project.image ? (
+                    <motion.img
+                      src={project.image}
+                      alt={project.title}
+                      className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
+                    />
+                  ) : (
+                    <div className="grid h-full w-full place-items-center bg-gradient-to-br from-primary/20 to-secondary/30 font-mono text-sm">
+                      Spring Boot · React · MySQL
+                    </div>
+                  )}
                   <div className="absolute inset-0 bg-gradient-to-t from-card/70 via-card/20 to-transparent" />
                   <span className="absolute bottom-4 left-4 px-3 py-1 rounded-full text-xs bg-primary/20 text-primary backdrop-blur-sm">
                     {project.category}

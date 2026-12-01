@@ -1,0 +1,223 @@
+/* =====================================================================
+   EVERYTHING ON THE SITE IS EDITED HERE: name, role, text, projects,
+   email and links. The components only read from this object.
+   ===================================================================== */
+
+export interface Project {
+  title: string;
+  tags: string[];
+  text: string;
+  video?: string; // looping preview
+  poster?: string; // still shown before the video loads
+  demo?: string;
+  code?: string;
+}
+
+const media = (name: string) => ({ video: `/videos/${name}.mp4`, poster: `/videos/${name}.webp` });
+
+const projects: Project[] = [
+  {
+    title: "Real-Time Expense Tracker",
+    tags: ["MERN", "TypeScript", "Redux", "JWT"],
+    text: "Income and expense management with email integration that captures expenses from transaction emails.",
+    ...media("expense"),
+    demo: "https://spendvault.netlify.app/",
+    code: "https://github.com/Roshan-moger/track-expense",
+  },
+  {
+    title: "E-Commerce Application",
+    tags: ["Spring Boot", "MySQL", "React", "Razorpay"],
+    text: "Catalog, cart, checkout and admin dashboard, secured with Spring Security, JWT and role-based access.",
+  },
+  {
+    title: "Event Management Platform",
+    tags: ["React", "PWA", "QR Scanning", "Maps"],
+    text: "Create, book and manage events with role-based access, seat booking and real-time updates.",
+    ...media("events"),
+    demo: "https://spotfront.app.codevicesolution.in/",
+    code: "https://github.com/Roshan-moger/booking-event",
+  },
+  {
+    title: "Renting Car Application",
+    tags: ["React", "Tailwind CSS"],
+    text: "Browse vehicles, check availability and rent by the day or week.",
+    ...media("cars"),
+    demo: "https://roshan-car-rent-app.netlify.app/",
+    code: "https://github.com/Roshan-moger/Car-rent",
+  },
+  {
+    title: "Freelancer Portfolio Website",
+    tags: ["HTML", "CSS", "JavaScript"],
+    text: "A responsive, reusable portfolio layout for freelancers.",
+    ...media("folio"),
+    demo: "https://harishmoger.netlify.app/",
+    code: "https://github.com/Roshan-moger/Harish",
+  },
+  {
+    title: "Quiz App",
+    tags: ["React", "Tailwind CSS", "Axios"],
+    text: "Topic-wise quizzes in Python, Java and Aptitude with score tracking.",
+    ...media("quiz"),
+    demo: "https://quiz-app-seven-phi-63.vercel.app",
+    code: "https://github.com/Roshan-moger/Quiz-App",
+  },
+];
+
+export const config = {
+  name: "Roshan Moger",
+  initials: "RM",
+  role: "Software Engineer",
+  email: "roshanmoger502@gmail.com",
+  phone: "+91-8970035508",
+  location: "Mysore, India",
+  resume: "/Roshan_Moger_Software_Engineer.pdf",
+  contactEndpoint: "https://email-sending-zeta.vercel.app/api/contact",
+  socials: [
+    { label: "GitHub", href: "https://github.com/Roshan-moger" },
+    { label: "LinkedIn", href: "https://www.linkedin.com/in/roshan-moger-197700198/" },
+  ],
+
+  hero: {
+    // "<lineOne> <lineTwo> <accent>"
+    lineOne: "Solid backends.",
+    lineTwo: "Smooth",
+    accent: "frontends.",
+    subtitle:
+      "I build enterprise web applications and assessment platforms with C#, ASP.NET Core, Java, Spring Boot, React and TypeScript.",
+  },
+
+  stats: [
+    { value: 3, suffix: "+", label: "Years experience" },
+    { value: projects.length, suffix: "", label: "Featured projects" },
+    { value: 3, suffix: "", label: "Core stacks · .NET, Java, MERN" },
+    { value: 2, suffix: "", label: "AI features in production" },
+  ],
+
+  about: {
+    text: "Good software is more than working code. I take features from the first requirement to production, keeping them secure, fast and",
+    highlight: "ready for real users.",
+  },
+
+  // "skills" are logo names from components/cinema/logos.ts; "tags" are plain text
+  services: [
+    { title: "Backend & APIs", icon: "server", text: "REST APIs and services built for enterprise assessment platforms, including QTI 1.2 / 2.1 XML export.", skills: ["csharp", "dotnet", "java", "spring", "springsecurity", "hibernate", "node", "express"], tags: ["ASP.NET Core", "Web API (MVC)", "Spring Data JPA", "Web Services", "XML"] },
+    { title: "AI Engineering", icon: "ai", text: "A RAG item-generation engine and a .NET MCP server that opens the platform to AI automation.", skills: ["rag", "mcp", "llm", "embeddings", "gemini", "aws"], tags: ["Prompt Engineering", "AWS Bedrock"] },
+    { title: "Frontend", icon: "screen", text: "Reusable components, custom hooks and higher-order components.", skills: ["react", "typescript", "javascript", "redux", "tailwind", "router", "html", "css", "bootstrap"], tags: [] },
+    { title: "Databases", icon: "data", text: "Relational and document data, with Redis caching to cut database load.", skills: ["sql", "mysql", "postgres", "mongodb", "redis"], tags: [] },
+    { title: "Security", icon: "shield", text: "Protected from API to UI.", skills: ["jwt", "rbac", "refresh", "routes"], tags: [] },
+    { title: "Cloud & DevOps", icon: "cloud", text: "Dockerized services on Kubernetes and AWS with automated CI/CD builds.", skills: ["aws", "docker", "kubernetes", "actions", "git"], tags: ["EC2", "S3", "Lambda", "CloudWatch"] },
+  ],
+
+  projects,
+
+  reel: {
+    // change ?v= after replacing the images so browsers load the new ones
+    framePath: (n: number) => `/frames/frame_${String(n).padStart(4, "0")}.webp?v=4`,
+    frameCount: 150,
+    // text on the video. "from" and "to" are points of the scroll, 0 to 1
+    scenes: [
+      {
+        from: 0.04, to: 0.28,
+        label: "Backend engineering",
+        lineOne: "APIs that",
+        lineTwo: "carry the load.",
+        text: "REST services for enterprise assessment platforms.",
+        code: {
+          file: "ItemController.cs",
+          lines: ['[HttpGet("{id}")]', "public async Task<IActionResult>", "    GetItem(int id)", "{", "    var item = await _cache", "        .GetOrLoadAsync(id);", "    return Ok(item);", "}"],
+        },
+        list: { title: "What I build", items: ["REST APIs with ASP.NET Core", "Services with Spring Boot", "QTI 1.2 / 2.1 XML export", "Redis caching"] },
+        logos: ["csharp", "dotnet", "java", "spring", "redis", "mysql"],
+      },
+      {
+        from: 0.31, to: 0.51,
+        label: "AI engineering",
+        lineOne: "AI features,",
+        lineTwo: "in production.",
+        text: "A RAG item generator and a .NET MCP server.",
+        code: {
+          file: "generate-items",
+          lines: ["async function generate(topic) {", "  const context = await", "    vectors.search(topic);", "  return llm.createItems(", "    topic, context", "  );", "}"],
+        },
+        list: { title: "RAG pipeline", items: ["Textbook content", "Vector embeddings", "Retrieval", "LLM generation", "Assessment items"] },
+        logos: ["rag", "mcp", "gemini", "aws", "dotnet"],
+      },
+      {
+        from: 0.54, to: 0.75,
+        label: "Frontend & delivery",
+        lineOne: "Interfaces that",
+        lineTwo: "feel smooth.",
+        text: "Reusable React components, shipped through CI/CD.",
+        code: {
+          file: "useAuth.ts",
+          lines: ["export function useAuth() {", "  const user = useAppSelector(", "    selectUser", "  );", "  const can = (role: Role) =>", "    user?.roles.includes(role);", "  return { user, can };", "}"],
+        },
+        list: { title: "Ship it", items: ["Custom hooks and HOCs", "JWT and role-based access", "Docker and Kubernetes", "GitHub Actions on AWS"] },
+        logos: ["react", "typescript", "redux", "tailwind", "docker", "kubernetes", "actions"],
+      },
+    ],
+    // last scene, when the camera reaches the front
+    finale: {
+      from: 0.8,
+      label: "Behind every feature",
+      lineOne: "One engineer.",
+      lineTwo: "Every layer.",
+      text: "3+ years across backend, frontend, AI and cloud.",
+      logos: ["dotnet", "spring", "react", "mongodb", "postgres", "aws"],
+    },
+  },
+
+  process: [
+    { title: "Understand", text: "Requirement analysis and a clear scope before writing code." },
+    { title: "Design", text: "API, data model and component structure planned together." },
+    { title: "Build", text: "Features delivered end to end in Agile / Scrum sprints." },
+    { title: "Review & secure", text: "Code reviews, API testing with Postman, authentication and access control." },
+    { title: "Ship", text: "Containerized builds deployed through CI/CD to the cloud." },
+  ],
+
+  experience: [
+    {
+      role: "Associate Software Engineer",
+      company: "ExcelSoft Technologies",
+      place: "Mysore",
+      period: "May 2024 – Present",
+      current: true,
+      summary: "Delivering end-to-end features on enterprise e-assessment platforms (Saras Standard Platform) with ASP.NET Core / C# REST APIs and React.js / TypeScript.",
+      highlights: [
+        { icon: "ai", title: "AI item generation", text: "Independently built a RAG feature that generates and rewrites assessment items from textbook content." },
+        { icon: "mcp", title: ".NET MCP server", text: "Opened item-bank create and get workflows to AI systems over HTTP." },
+        { icon: "platform", title: "Assessment workflows", text: "Creation, scheduling, secure test delivery, reporting and answer sheets." },
+        { icon: "xml", title: "QTI 1.2 / 2.1 export", text: "C# XML services that move questions to other assessment systems." },
+        { icon: "speed", title: "Redis caching", text: "Reduced database queries and load on high-traffic modules." },
+        { icon: "security", title: "Secure access", text: "JWT with refresh tokens, protected routes and role-based access control." },
+      ],
+      tech: ["C#", "ASP.NET Core", "React.js", "TypeScript", "Redis", "AWS", "Docker", "Kubernetes", "GitHub Actions"],
+    },
+    {
+      role: "Java Full-Stack Developer Intern",
+      company: "Kodnest Technologies Pvt. Ltd.",
+      place: "Internship",
+      period: "Aug 2023 – Apr 2024",
+      current: false,
+      summary: "A 9-month hands-on full-stack internship building and shipping web applications in a team-based workflow.",
+      highlights: [
+        { icon: "platform", title: "Full-stack apps", text: "Web applications with Java, Spring Boot, SQL and front-end technologies." },
+        { icon: "done", title: "REST APIs", text: "Built with Spring Boot and tested with Postman." },
+        { icon: "security", title: "Team practices", text: "Requirement analysis, Git, code reviews and Agile delivery." },
+      ],
+      tech: ["Java", "Spring Boot", "SQL", "Git", "Postman"],
+    },
+  ],
+
+  education: {
+    degree: "B.E. Electrical & Electronics Engineering",
+    school: "NIE Institute of Technology, Mysore",
+    period: "2019 – 2023",
+  },
+
+  contact: {
+    lineOne: "Got a role in mind?",
+    lineTwo: "Let's build it.",
+    text: "Open to onsite roles. Send me a message and I will get back to you.",
+  },
+};

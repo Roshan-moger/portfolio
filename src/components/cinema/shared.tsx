@@ -5,6 +5,8 @@ import Lenis from "lenis";
 import { config } from "@/config/portfolio";
 
 gsap.registerPlugin(ScrollTrigger);
+// the phone address bar showing and hiding must not re-measure the whole page
+ScrollTrigger.config({ ignoreMobileResize: true });
 
 export const reducedMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -23,7 +25,7 @@ export function setScrollLock(value: boolean) {
 export function useSmoothScroll() {
   useEffect(() => {
     if (reducedMotion()) return;
-    lenis = new Lenis({ lerp: 0.1 });
+    lenis = new Lenis({ lerp: 0.14 });
     if (locked) lenis.stop();
     lenis.on("scroll", ScrollTrigger.update);
     const tick = (time: number) => lenis?.raf(time * 1000);
@@ -36,6 +38,12 @@ export function useSmoothScroll() {
       lenis = null;
     };
   }, []);
+}
+
+/* Animated scroll to a position; further input waits until it arrives. */
+export function scrollToY(y: number, seconds: number) {
+  if (lenis) lenis.scrollTo(y, { duration: seconds, lock: true });
+  else window.scrollTo({ top: y, behavior: "smooth" });
 }
 
 export function goTo(id: string) {

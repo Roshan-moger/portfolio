@@ -19,9 +19,9 @@ export default function Loader() {
     window.scrollTo(0, 0);
     setScrollLock(true);
 
-    // what the first screens need: fonts, the laptop model and the first video frames
+    // what the first screens need: fonts, the laptop model and the first few video frames
     const { framePath, frameCount } = config.reel;
-    const images = Array.from({ length: Math.ceil(frameCount * 0.3) }, (_, i) => {
+    const images = Array.from({ length: Math.ceil(frameCount * 0.08) }, (_, i) => {
       return new Promise((resolve) => {
         const img = new Image();
         img.onload = img.onerror = resolve;

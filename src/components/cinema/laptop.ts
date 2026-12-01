@@ -12,7 +12,7 @@ export type Point = { x: number; y: number };
 
 export function createLaptop(canvas: HTMLCanvasElement, mobile: boolean) {
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio, mobile ? 1.5 : 2));
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(35, 1, 0.1, 100);
   const pmrem = new THREE.PMREMGenerator(renderer);
@@ -61,7 +61,7 @@ export function createLaptop(canvas: HTMLCanvasElement, mobile: boolean) {
     laptop.clear();
     lid.clear();
     screenW = WIDTH - 0.2;
-    screenH = screenW / THREE.MathUtils.clamp(aspect, 0.92, 1.9);
+    screenH = screenW / THREE.MathUtils.clamp(aspect, 1.35, 1.9);
     const depth = screenH + 0.28;
 
     const base = new THREE.Mesh(new RoundedBoxGeometry(WIDTH, THICK, depth, 4, 0.045), metal);

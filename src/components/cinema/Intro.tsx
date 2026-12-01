@@ -43,7 +43,7 @@ export default function Intro() {
         start: "top top",
         end: () => `+=${window.innerHeight * (mobile ? 1.8 : 3)}`,
         pin: true,
-        scrub: 1,
+        scrub: 0.4,
         anticipatePin: 1,
         invalidateOnRefresh: true,
         refreshPriority: 10,
@@ -57,6 +57,8 @@ export default function Intro() {
       .then(({ createLaptop, quadMatrix }) => {
         if (cancelled) return;
         const laptop = createLaptop(canvas.current!, mobile);
+        const content = panel.current!.querySelector<HTMLElement>(":scope > div")!;
+        let contentHeight = 1;
         draw = () => {
           const p = state.p;
           const { quad, trim } = laptop.render(p);
@@ -64,15 +66,24 @@ export default function Intro() {
           const h = el.clientHeight;
           panel.current!.style.transform = quadMatrix(w, h, quad);
           panel.current!.style.clipPath = `inset(${trim.y}px ${trim.x}px)`;
+          // shrink the text while the screen is shorter than it, then grow to full size
+          // and while the zooming screen is wider than the window, so nothing is cut off
+          const tooWide = w / (quad[1].x - quad[0].x);
+          content.style.transform = `scale(${Math.min(1, tooWide, ((h - trim.y * 2) * 0.9) / contentHeight)})`;
           panel.current!.style.opacity = String(gsap.utils.clamp(0, 1, (p - 0.38) / 0.17));
           sweep.current!.style.transform = `translateX(${gsap.utils.mapRange(0.38, 0.66, -160, 260, p)}%) skewX(-20deg)`;
           sweep.current!.style.opacity = p > 0.38 && p < 0.66 ? "1" : "0";
           canvas.current!.style.opacity = String(1 - gsap.utils.clamp(0, 1, (p - 0.84) / 0.14));
           hint.current!.style.opacity = p < 0.04 ? "1" : "0";
+          // switch the navigation to its light style once the bright screen reaches it
+          document.documentElement.toggleAttribute("data-dark-intro", p < 0.84);
           horizon.current!.style.opacity = String(1 - gsap.utils.clamp(0, 1, (p - 0.62) / 0.16));
         };
         const resize = () => {
           laptop.resize(el.clientWidth, el.clientHeight);
+          const first = content.firstElementChild as HTMLElement;
+          const last = content.lastElementChild as HTMLElement;
+          contentHeight = last.offsetTop + last.offsetHeight - first.offsetTop;
           draw();
         };
         resize();

@@ -1,12 +1,19 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import gsap from "gsap";
+import type { ScrollTrigger } from "gsap/ScrollTrigger";
 import { config } from "@/config/portfolio";
+import { createFrames } from "./frames";
 import Overlay from "./Overlay";
-import { Label, LazyVideo, reducedMotion } from "./shared";
+import { Label, LazyVideo, reducedMotion, scrollToY } from "./shared";
 
 const { frameCount, framePath } = config.reel;
 const clips = config.projects;
 const NEEDED = Math.ceil(frameCount * 0.3);
+
+// middle of each scene, as a share of the pinned scroll: where a swipe on a phone lands
+const ends = [...config.reel.scenes.map((s) => (s.from + s.to) / 2), (config.reel.finale.from + 1.06) / 2];
+const SWIPE = 30; // smallest finger movement, in pixels, that counts as a swipe
+const STEP = 0.9; // seconds to play from one scene to the next
 
 /* Image sequence on a canvas: scrolling down plays it, scrolling up rewinds. */
 function Sequence() {
@@ -17,50 +24,75 @@ function Sequence() {
   const still = reducedMotion();
 
   useLayoutEffect(() => {
-    const images: HTMLImageElement[] = [];
     const view = canvas.current!;
-    const context = view.getContext("2d")!;
+    const context = view.getContext("2d", { alpha: false })!;
     const state = { p: still ? 1 : 0 };
+    let drawn: ImageBitmap | null = null;
+    let focused = -1;
+    let asked = 0;
+    // one redraw per screen refresh is enough, however often it is requested
+    const request = () => {
+      if (!asked) asked = requestAnimationFrame(draw);
+    };
+    const frames = createFrames((i) => framePath(i + 1), frameCount, (done) => setLoaded(Math.min(done, NEEDED)), request);
     const clamp = gsap.utils.clamp(0, 1);
     // each layer fades in and out between its "from" and "to" points
+    const layers = Array.from(root.current!.querySelectorAll<HTMLElement>(".layer"), (el) => ({
+      el,
+      from: Number(el.dataset.from),
+      to: Number(el.dataset.to),
+      floats: Array.from(el.querySelectorAll<HTMLElement>(".float")),
+      shown: -1,
+    }));
     const overlay = () => {
-      root.current!.querySelectorAll<HTMLElement>(".layer").forEach((layer) => {
-        const from = Number(layer.dataset.from);
-        const to = Number(layer.dataset.to);
+      layers.forEach((layer) => {
         // without animation only the last layer is shown
-        const show = still ? Number(to > 1) : clamp(Math.min(state.p - from, to - state.p) / 0.045);
-        layer.style.opacity = String(show);
-        layer.style.visibility = show > 0 ? "visible" : "hidden";
-        layer.style.setProperty("--hide", String(1 - show));
-        layer.querySelectorAll<HTMLElement>(".float").forEach((el, i) => {
-          el.style.translate = still ? "none" : `0 ${Math.sin(state.p * 40 + i * 1.7) * 7 + (1 - show) * (30 + i * 8)}px`;
-        });
+        const show = still ? Number(layer.to > 1) : clamp(Math.min(state.p - layer.from, layer.to - state.p) / 0.045);
+        // hidden layers and unchanged layers cost nothing
+        if (show === layer.shown) return;
+        layer.shown = show;
+        layer.el.style.opacity = String(show);
+        layer.el.style.visibility = show > 0 ? "visible" : "hidden";
+        layer.el.style.setProperty("--hide", String(1 - show));
+        layer.floats.forEach((el, i) => (el.style.translate = `0 ${(1 - show) * (30 + i * 8)}px`));
       });
     };
 
-    // draws the wanted frame, or the closest one that has arrived
-    const draw = () => {
+    function draw() {
+      asked = 0;
+      // the camera arrives at the front at 80% of the scroll
       const wanted = Math.round(Math.min(1, state.p / 0.8) * (frameCount - 1));
-      for (let step = 0; step < frameCount; step++) {
-        const img = [images[wanted - step], images[wanted + step]].find((i) => i?.complete && i.naturalWidth);
-        if (!img) continue;
-        // fill the frame; on tall screens show more of the width
-        const cover = Math.max(view.width / img.naturalWidth, view.height / img.naturalHeight);
-        const contain = Math.min(view.width / img.naturalWidth, view.height / img.naturalHeight);
-        const scale = view.width < view.height ? Math.min(cover, contain * 1.9) : cover;
-        const w = img.naturalWidth * scale;
-        const h = img.naturalHeight * scale;
+      if (wanted !== focused) frames.focus((focused = wanted));
+      const picture = frames.get(wanted);
+      if (!picture || picture === drawn) return;
+      drawn = picture;
+      // fill the frame; on tall screens show more of the width
+      const cover = Math.max(view.width / picture.width, view.height / picture.height);
+      const contain = Math.min(view.width / picture.width, view.height / picture.height);
+      const scale = view.width < view.height ? Math.min(cover, contain * 1.9) : cover;
+      const w = Math.round(picture.width * scale);
+      const h = Math.round(picture.height * scale);
+      const x = Math.round((view.width - w) / 2);
+      const y = Math.round((view.height - h) / 2);
+      // only clear when the picture leaves parts of the frame empty
+      if (x > 0 || y > 0) {
         context.fillStyle = "#0c0a14";
         context.fillRect(0, 0, view.width, view.height);
-        context.drawImage(img, (view.width - w) / 2, (view.height - h) / 2, w, h);
-        return;
       }
-    };
+      context.drawImage(picture, x, y, w, h);
+    }
+
     const resize = () => {
-      const ratio = Math.min(window.devicePixelRatio, 1.5);
-      view.width = view.clientWidth * ratio;
-      view.height = view.clientHeight * ratio;
-      draw();
+      // never use more canvas pixels than the pictures can fill
+      const limit = view.clientWidth < view.clientHeight ? 1.25 : Math.max(1, 1280 / view.clientWidth);
+      const ratio = Math.min(window.devicePixelRatio, limit);
+      const w = Math.round(view.clientWidth * ratio);
+      const h = Math.round(view.clientHeight * ratio);
+      if (view.width === w && view.height === h) return;
+      view.width = w;
+      view.height = h;
+      drawn = null;
+      request();
     };
     const observer = new ResizeObserver(resize);
     observer.observe(view);
@@ -70,32 +102,59 @@ function Sequence() {
       ([entry]) => {
         if (!entry.isIntersecting) return;
         loader.disconnect();
-        for (let i = 0; i < frameCount; i++) {
-          const img = new Image();
-          img.onload = img.onerror = () => {
-            setLoaded((n) => n + 1);
-            draw();
-          };
-          img.src = framePath(i + 1);
-          images[i] = img;
-        }
+        frames.start();
       },
-      { rootMargin: "150% 0px" },
+      { rootMargin: "200% 0px" },
     );
     loader.observe(root.current!);
 
     overlay();
+    // phones: one swipe plays the video to the next scene
+    const phone = window.innerWidth < 768 && !still;
+    const section = root.current!;
+    let pin: ScrollTrigger | undefined;
+    let startY = 0;
+    let busyUntil = 0;
+    const touchStart = (e: TouchEvent) => (startY = e.touches[0].clientY);
+    const touchEnd = (e: TouchEvent) => {
+      const moved = startY - e.changedTouches[0].clientY;
+      if (!pin || Math.abs(moved) < SWIPE || performance.now() < busyUntil) return;
+      const forward = moved > 0;
+      const here = window.scrollY;
+      const stops = ends.map((p) => Math.round(pin!.start + (pin!.end - pin!.start) * p));
+      const next = forward ? stops.find((y) => y > here + 20) : stops.reverse().find((y) => y < here - 20);
+      // past the first or last scene the swipe leaves the video
+      const target = next ?? (forward ? pin.end + window.innerHeight : pin.start - window.innerHeight);
+      busyUntil = performance.now() + STEP * 1000;
+      scrollToY(target, STEP);
+    };
+    if (phone) {
+      section.style.touchAction = "pinch-zoom";
+      section.addEventListener("touchstart", touchStart, { passive: true });
+      section.addEventListener("touchend", touchEnd, { passive: true });
+    }
+
     const ctx = gsap.context(() => {
       if (still) return;
       const timeline = gsap.timeline({
-        scrollTrigger: { trigger: root.current, start: "top top", end: () => `+=${window.innerHeight * 4}`, pin: true, scrub: 0.6, invalidateOnRefresh: true },
+        scrollTrigger: {
+          trigger: root.current,
+          start: "top top",
+          end: () => `+=${window.innerHeight * 4}`,
+          pin: true,
+          scrub: 0.25,
+          invalidateOnRefresh: true,
+          // arriving with momentum settles on the nearest scene
+          snap: phone ? { snapTo: ends, directional: false, delay: 0.05, duration: { min: 0.3, max: 0.7 }, ease: "power1.inOut" } : undefined,
+        },
       });
+      pin = timeline.scrollTrigger;
       timeline.to(state, {
         p: 1,
         duration: 1,
         ease: "none",
         onUpdate: () => {
-          draw();
+          request();
           overlay();
         },
       }, 0);
@@ -104,6 +163,10 @@ function Sequence() {
 
     return () => {
       ctx.revert();
+      section.removeEventListener("touchstart", touchStart);
+      section.removeEventListener("touchend", touchEnd);
+      cancelAnimationFrame(asked);
+      frames.dispose();
       observer.disconnect();
       loader.disconnect();
     };

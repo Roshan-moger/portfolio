@@ -6,7 +6,7 @@ import { createFrames } from "./frames";
 import Overlay from "./Overlay";
 import { Label, LazyVideo, reducedMotion, scrollToY } from "./shared";
 
-const { frameCount, framePath } = config.reel;
+const { frameCount, framePath, still: stillPhoto } = config.reel;
 const clips = config.projects;
 const NEEDED = Math.ceil(frameCount * 0.3);
 
@@ -20,6 +20,7 @@ function Sequence() {
   const root = useRef<HTMLElement>(null);
   const frame = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
+  const photo = useRef<HTMLImageElement>(null);
   const [loaded, setLoaded] = useState(0);
   const still = reducedMotion();
 
@@ -45,6 +46,8 @@ function Sequence() {
       shown: -1,
     }));
     const overlay = () => {
+      // the sharp photo takes over just as the last video frame is reached
+      photo.current!.style.opacity = String(clamp((state.p - 0.78) / 0.05));
       layers.forEach((layer) => {
         // without animation only the last layer is shown
         const show = still ? Number(layer.to > 1) : clamp(Math.min(state.p - layer.from, layer.to - state.p) / 0.045);
@@ -83,6 +86,13 @@ function Sequence() {
     }
 
     const resize = () => {
+      // place the photo exactly where the video frames are drawn
+      const cw = view.clientWidth;
+      const ch = view.clientHeight;
+      const fill = Math.max(cw / 16, ch / 9);
+      const unit = cw < ch ? Math.min(fill, Math.min(cw / 16, ch / 9) * 1.9) : fill;
+      Object.assign(photo.current!.style, { width: `${16 * unit}px`, height: `${9 * unit}px`, left: `${(cw - 16 * unit) / 2}px`, top: `${(ch - 9 * unit) / 2}px` });
+
       // never use more canvas pixels than the pictures can fill
       const limit = view.clientWidth < view.clientHeight ? 1.25 : Math.max(1, 1280 / view.clientWidth);
       const ratio = Math.min(window.devicePixelRatio, limit);
@@ -145,7 +155,7 @@ function Sequence() {
           scrub: 0.25,
           invalidateOnRefresh: true,
           // arriving with momentum settles on the nearest scene
-          snap: phone ? { snapTo: ends, directional: false, delay: 0.05, duration: { min: 0.3, max: 0.7 }, ease: "power1.inOut" } : undefined,
+          snap: phone ? { snapTo: ends, directional: false, inertia: false, delay: 0.05, duration: { min: 0.3, max: 0.7 }, ease: "power1.inOut" } : undefined,
         },
       });
       pin = timeline.scrollTrigger;
@@ -178,6 +188,7 @@ function Sequence() {
     <section ref={root} className="relative h-screen overflow-hidden bg-night pt-16" aria-label="Video of me at my desk, seen from back to front">
       <div ref={frame} className="glow-frame relative h-full w-full overflow-hidden bg-[#0c0a14]" style={still ? undefined : { transform: "scale(0.6)", borderRadius: 40 }}>
         <canvas ref={canvas} className="h-full w-full" />
+        <img ref={photo} src={stillPhoto} alt="" loading="lazy" decoding="async" className="pointer-events-none absolute max-w-none opacity-0" />
         <Overlay />
         {percent < 100 && (
           <div className="absolute inset-0 grid place-content-center gap-4 bg-night text-center" role="status">

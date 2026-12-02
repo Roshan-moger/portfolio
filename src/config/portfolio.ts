@@ -112,7 +112,9 @@ export const config = {
 
   reel: {
     // change ?v= after replacing the images so browsers load the new ones
-    framePath: (n: number) => `/frames${window.innerWidth < 768 ? "-sm" : ""}/frame_${String(n).padStart(4, "0")}.webp?v=4`,
+    framePath: (n: number) => `/frames${window.innerWidth < 768 ? "-sm" : ""}/frame_${String(n).padStart(4, "0")}.webp?v=5`,
+    // high-resolution photo that replaces the video once the camera reaches the front
+    still: "/still.webp?v=1",
     frameCount: 150,
     // text on the video. "from" and "to" are points of the scroll, 0 to 1
     scenes: [

@@ -169,7 +169,7 @@
 .glow-frame { border: 1px solid #2563eb88; box-shadow: 0 30px 80px #2563eb33, 0 0 120px #fbbf2433; will-change: transform; }
 /* ---------- text, windows and logos on the video ---------- */
 .layer { position: absolute; inset: 0; visibility: hidden; opacity: 0; pointer-events: none; color: #f1f5f9; }
-.shade { position: absolute; inset: 0; background: linear-gradient(90deg, #07050eb3, transparent 38%, transparent 66%, #07050e80), linear-gradient(transparent 50%, #07050ed9 98%); }
+.shade { position: absolute; inset: 0; background: linear-gradient(90deg, #07050e66, transparent 30%), linear-gradient(transparent 62%, #07050ecc 98%); }
 .window {
     position: absolute;
     overflow: hidden;
